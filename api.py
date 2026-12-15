@@ -1146,6 +1146,7 @@ if __name__ == "__main__":
     uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
 
 
+
 @app.get("/debug/bootstrap")
 def debug_bootstrap():
     engine = MovieBoxEngine.get_instance()
@@ -1171,9 +1172,11 @@ def debug_bootstrap():
         result["upstream_status"] = response.status_code
         result["x_user_present"] = bool(
             response.headers.get("x-user")
-        result["content_type"] = response.headers.get("content-type")
-        result["response_preview"] = response.text[:500]
         )
+        result["content_type"] = response.headers.get(
+            "content-type"
+        )
+        result["response_preview"] = response.text[:500]
 
     except Exception as exc:
         result["error_type"] = type(exc).__name__
