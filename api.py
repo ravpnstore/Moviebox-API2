@@ -1144,3 +1144,37 @@ def get_home():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+
+
+@app.get("/debug/bootstrap")
+def debug_bootstrap():
+    engine = MovieBoxEngine.get_instance()
+
+    result = {
+        "curl_cffi_available": cr is not None,
+        "session_type": type(engine.session).__name__,
+    }
+
+    try:
+        headers = build_auth_headers(
+            "GET",
+            BOOTSTRAP_URL,
+            device_id=engine.device_id,
+        )
+
+        response = engine.session.get(
+            BOOTSTRAP_URL,
+            headers=headers,
+            timeout=20,
+        )
+
+        result["upstream_status"] = response.status_code
+        result["x_user_present"] = bool(
+            response.headers.get("x-user")
+        )
+
+    except Exception as exc:
+        result["error_type"] = type(exc).__name__
+        result["error"] = str(exc)[:300]
+
+    return result
