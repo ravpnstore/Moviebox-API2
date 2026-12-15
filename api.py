@@ -1171,6 +1171,8 @@ def debug_bootstrap():
         result["upstream_status"] = response.status_code
         result["x_user_present"] = bool(
             response.headers.get("x-user")
+        result["content_type"] = response.headers.get("content-type")
+        result["response_preview"] = response.text[:500]
         )
 
     except Exception as exc:
